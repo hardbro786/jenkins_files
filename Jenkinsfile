@@ -1,4 +1,4 @@
-@Library('jenkins-shared-lib-demo') _
+@Library('sharedlibraray_task') _
 
 pipeline {
     agent any
