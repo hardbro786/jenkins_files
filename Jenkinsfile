@@ -3,18 +3,34 @@
 pipeline {
     agent any
 
+    environment {
+        MAVEN_CMD = 'mvn clean package'
+        EMAIL_TO = 'modihardik19@gmail.com'
+    }
+
     stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
         stage('Maven Build & Notify') {
             steps {
-                script {
-                    mavenBuildAndNotify(
-                        repoUrl: 'https://github.com/opstree/spring3hibernate.git',
-                        branch: 'master',
-                        mvnCommand: 'clean package',
-                        recipient: 'modihardik19@gmail.com'
-                    )
-                }
+                mavenBuildAndNotify(
+                    to: EMAIL_TO,
+                    mavenCommand: MAVEN_CMD
+                )
             }
+        }
+    }
+
+    post {
+        failure {
+            echo "❌ Build failed!"
+        }
+        success {
+            echo "✅ Build succeeded!"
         }
     }
 }
