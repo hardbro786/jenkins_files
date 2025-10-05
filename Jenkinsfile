@@ -4,23 +4,47 @@ pipeline {
     agent any
 
     environment {
-        MAVEN_CMD = 'mvn clean package'
+        MAVEN_CMD = 'clean package'
         EMAIL_TO = 'modihardik19@gmail.com'
     }
 
     stages {
-        stage('Checkout') {
+        stage('Checkout Maven Project') {
             steps {
-                checkout scm
+                git(
+                    url: 'https://github.com/hardbro786/jenkins_files.git',
+                    branch: 'main'
+                )
+            }
+        }
+
+        stage('Detect Maven Project') {
+            steps {
+                script {
+                    // Find the directory containing pom.xml
+                    pomDir = sh(
+                        script: "find . -name 'pom.xml' -exec dirname {} \\; | head -n 1",
+                        returnStdout: true
+                    ).trim()
+
+                    if (!pomDir) {
+                        error "❌ No pom.xml found in workspace!"
+                    } else {
+                        echo "📁 Maven project detected at: ${pomDir}"
+                    }
+                }
             }
         }
 
         stage('Maven Build & Notify') {
             steps {
-                mavenBuildAndNotify(
-                    to: EMAIL_TO,
-                    mavenCommand: MAVEN_CMD
-                )
+                dir("${pomDir}") {
+                    mavenBuildAndNotify(
+                        to: EMAIL_TO,
+                        mavenCommand: MAVEN_CMD,
+                        repo: env.GIT_URL
+                    )
+                }
             }
         }
     }
