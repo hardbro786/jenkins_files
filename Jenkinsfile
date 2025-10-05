@@ -1,25 +1,19 @@
-@Library('sharedlibraray_task') _
+@Library('maven-shared-lib') _
 
 pipeline {
     agent any
 
     stages {
-        stage('Init') {
+        stage('Maven Build & Notify') {
             steps {
-                echo "Starting Jenkins Shared Library Demo..."
-            }
-        }
-
-        stage('Use Shared Library') {
-            steps {
-                // This calls vars/hello.groovy -> def call()
-                hello()
-            }
-        }
-
-        stage('Complete') {
-            steps {
-                echo "Pipeline completed successfully!"
+                script {
+                    mavenBuildAndNotify(
+                        repoUrl: 'https://github.com/opstree/spring3hibernate.git',
+                        branch: 'master',
+                        mvnCommand: 'clean package',
+                        recipient: 'modihardik19@gmail.com'
+                    )
+                }
             }
         }
     }
